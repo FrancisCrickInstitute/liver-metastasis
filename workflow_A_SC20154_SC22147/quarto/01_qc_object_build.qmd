@@ -1,0 +1,53 @@
+---
+title: "01 · Read CellRanger output, QC filtering, normalisation, cell-cycle scores"
+---
+
+Per-sample QC, normalisation and cell-cycle scoring as run in 2022 (Seurat 4.0.5 / R 4.0.3).
+Here: R 4.5 / Seurat 5, using v3-style assays to keep the original per-sample integration workflow.
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+suppressPackageStartupMessages({ library(Seurat); library(dplyr); library(readr) })
+options(Seurat.object.assay.version = "v3")   # per-sample objects + IntegrateData as in Seurat 4
+samples <- read_tsv(SAMPLES_TSV, show_col_types = FALSE)
+```
+
+## Cell-cycle genes
+
+The original used mouse S and G2M lists (Tirosh et al. 2015 genes as MGI symbols) from an internal database.
+
+```{r cc-genes}
+# NOTE (as run): DB gene lists are not available outside the Crick; Seurat's Tirosh lists
+# (cc.genes) are converted to mouse symbols by case conversion, which approximates the DB lists.
+s.genes   <- stringr::str_to_title(Seurat::cc.genes$s.genes)
+g2m.genes <- stringr::str_to_title(Seurat::cc.genes$g2m.genes)
+```
+
+## Per-sample objects
+
+```{r per-sample}
+sample_list <- lapply(seq_len(nrow(samples)), function(i) {
+  s <- samples[i, ]
+  counts <- Read10X(file.path(CELLRANGER_DIR, s$cellranger_outs))
+  obj <- CreateSeuratObject(counts, project = s$sampleName)
+  obj <- RenameCells(obj, add.cell.id = s$sampleName)
+  obj$sampleName <- s$sampleName; obj$sampleID <- s$sampleName
+  obj[["percent_mt"]] <- PercentageFeatureSet(obj, pattern = "^mt-")
+  # NOTE (as run): mitochondrial cutoff 12.5 % for SC20154 (R1) samples but 10 % for SC22147 (R2)
+  # samples (design column mt_cutoff); the Methods state 12.5 % for all cells.
+  obj <- subset(obj, subset = nFeature_RNA > s$min_features & nFeature_RNA < s$max_features &
+                               percent_mt < s$mt_cutoff)
+  obj <- NormalizeData(obj, normalization.method = "LogNormalize", scale.factor = 10000)
+  obj <- FindVariableFeatures(obj, selection.method = "vst", nfeatures = N_VAR_FEATURES)
+  obj <- CellCycleScoring(obj, s.features = s.genes, g2m.features = g2m.genes)
+  obj$CC_Difference <- obj$S.Score - obj$G2M.Score    # partial ("G2M - S difference") regression variable
+  for (m in grep("^meta_|^mouse$|^series$|^experiment$|^condition_label$", names(s), value = TRUE))
+    obj[[m]] <- s[[m]]
+  obj
+})
+names(sample_list) <- samples$sampleName
+sapply(sample_list, ncol)
+saveRDS(sample_list, file.path(WORK_DIR, "01_sample_list.rds"))
+```
+
+The original also ran DoubletFinder per sample. It only annotated doublets and did not remove them, so it is omitted here.

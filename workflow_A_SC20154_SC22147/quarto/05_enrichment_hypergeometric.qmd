@@ -1,0 +1,27 @@
+---
+title: "05 · Hypergeometric enrichment of up/down genes (Fig 4E, 4F, Supp 4L)"
+---
+
+Over-representation analysis as run, with `clusterProfiler::enricher` (gene sets from the 2017 MSigDB files or `msigdbr`). It is not fGSEA; no published panel used fGSEA.
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+suppressPackageStartupMessages(library(readr))
+comps <- read_tsv(COMPARISONS_TSV, show_col_types = FALSE)
+comps <- comps[comps$panels %in% c("Fig 4E", "Fig 4F", "Supp 4L"), ]
+gs <- get_gene_sets(GENESET_SOURCE)   # "gmt2017" = gene sets as run (default)
+dir.create(file.path(WORK_DIR, "enrichment"), showWarnings = FALSE)
+```
+
+```{r run}
+for (i in seq_len(nrow(comps))) {
+  cp <- comps[i, ]
+  res <- read_tsv(file.path(WORK_DIR, "dge", paste0(cp$dge_name, ".tsv")), show_col_types = FALSE)
+  # NOTE (as run): Fig 4E/4F (2023) used up/down = |logFC| > 2*SD(logFC) & padj < 0.05;
+  # Supp 4L (2026) used logFC > 0 / < 0 & padj < 0.05 with no fold-change cut-off.
+  st <- deg_status(res$logFC, res$padj, cp$deg_rule)
+  enr <- run_two_sided_enrichment(res$gene[st == "Up"], res$gene[st == "Down"], gs, top_n = 10)
+  write_tsv(enr$all, file.path(WORK_DIR, "enrichment", paste0(cp$dge_name, ".all.tsv")))
+  write_tsv(enr$top, file.path(WORK_DIR, "enrichment", paste0(cp$dge_name, ".top10.tsv")))
+}
+```

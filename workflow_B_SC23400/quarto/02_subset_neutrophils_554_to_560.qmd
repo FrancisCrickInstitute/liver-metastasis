@@ -1,0 +1,52 @@
+---
+title: "02 Neutrophil subset: 554 clusters C1, C5, C10, C7 → per-sample count matrices"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+Reconstructs the 554 → 560 subsetting step, whose original script was not kept. The version
+that wrote `554/basedata/input_<sample>_C1C5C10C7.txt` (2024-04-05) was not kept. Selection per the
+560 design abstract: "clusters C1, C5, C10 and C7. Sample LMLB was removed at this stage."
+Check: 554 C1+C5+C10+C7 cell counts per sample equal the 560 totals exactly
+(LMBM 928, LMSP 863, NormBM 5741, NormSP 1619, SCBM 947, SCSP 5161; LMLB 24 → dropped).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r subset}
+obj554 <- if (REPRO_MODE == "recompute" && file.exists(RECOMP_SEURAT_554)) readRDS(RECOMP_SEURAT_554) else readRDS(SAVED_SEURAT_554)
+obj554 <- JoinLayers(obj554, assay = "RNA")
+sel_clusters <- NEUTRO_CLUSTERS_554
+if (REPRO_MODE == "recompute" && file.exists(RECOMP_SEURAT_554)) {
+  # Cluster numbering of a recompute need not match the original. Translate the ORIGINAL selection
+  # (C1, C5, C10, C7) to recomputed cluster ids by barcode overlap with the saved 554 object.
+  orig <- readRDS(SAVED_SEURAT_554)@meta.data
+  orig_cl <- as.character(orig$seurat_clusters)[match(colnames(obj554), rownames(orig))]
+  xt <- table(recomputed = obj554$seurat_clusters, original = orig_cl)
+  print(xt)
+  frac_neutro <- rowSums(xt[, colnames(xt) %in% NEUTRO_CLUSTERS_554, drop = FALSE]) / rowSums(xt)
+  sel_clusters <- names(frac_neutro)[frac_neutro > 0.5]
+  message("recomputed clusters selected: ", paste(sel_clusters, collapse = ", "))
+}
+sel <- subset(obj554, subset = seurat_clusters %in% sel_clusters)
+table(sel$sampleName)
+
+mats <- list()
+for (s in unique(sel$sampleName)) {
+  cells <- colnames(sel)[sel$sampleName == s]
+  m <- LayerData(sel, assay = "RNA", layer = "counts")[, cells, drop = FALSE]
+  m <- m[Matrix::rowSums(m) != 0, , drop = FALSE]
+  # as run: samples with <= 200 cells are not written -> LMLB (24 cells) dropped
+  if (ncol(m) > MIN_CELLS_PER_SAMPLE_SUBSET) mats[[s]] <- m else message("dropped: ", s, " (", ncol(m), " cells)")
+}
+sapply(mats, ncol)
+# as run: the original wrote dense tab-separated text (write.table); here a sparse list is saved instead
+saveRDS(mats, RECOMP_NEUTRO_MATRICES)
+```

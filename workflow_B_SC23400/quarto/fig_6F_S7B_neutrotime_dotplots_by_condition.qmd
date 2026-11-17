@@ -1,0 +1,61 @@
+---
+title: "Fig 6F (spleen) and Supp 7B (bone marrow): neutrotime dot plots by condition"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/figs quarto render quarto/fig_6F_S7B_neutrotime_dotplots_by_condition.qmd` (or `Rscript -e 'quarto::quarto_render("quarto/fig_6F_S7B_neutrotime_dotplots_by_condition.qmd")'`)
+from this folder. `REPRO_MODE=saved_intermediate` (default) redraws from the original saved
+intermediates (read-only); `REPRO_MODE=recompute` uses the outputs of steps 01-06 in `WORK_DIR`.
+
+Seurat::DotPlot of the neutrotime genes per condition: spleen samples (Fig 6F) and bone-marrow samples (Supp 7B).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+```{r genes}
+ng <- read_design("design/neutrotime_genes.tsv")
+ng <- ng[order(match(ng$gene_set, c("Neurotime_early", "Neurotime_late")), as.numeric(ng$order)), ]
+# As published: Lyz2 removed from Fig 6F / Supp 7B (present in the report plots)
+genes <- unique(ng$gene[ng$use_in_6F_S7B == "TRUE"])
+obj <- load_neutro_object()
+genes <- genes[genes %in% rownames(obj)]   # as run: probe-set-absent genes (e.g. H2-d1, Malat1, Ftl1, Rps27, Ly6c2) drop out
+length(genes)
+```
+
+```{r dotplot-fn}
+dot_by_condition <- function(obj, samples, title, article = FALSE) {
+  o <- subset(obj, subset = sampleName %in% samples)
+  o$sampleName <- factor(o$sampleName, levels = rev(samples))
+  Idents(o) <- "sampleName"
+  p <- DotPlot(o, features = genes, dot.scale = 4, col.min = 0, col.max = 5, assay = "RNA") +
+    ggtitle(title) + coord_fixed() + theme_bw() +
+    theme(axis.title = element_blank(), axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, face = "italic"))
+  if (article) p <- p + theme(axis.text = element_blank(), legend.position = "none")   # as run: article version
+  p
+}
+```
+
+```{r fig6F}
+sm <- read_design("design/samples_neutro_560.tsv")
+p6F <- dot_by_condition(obj, c("NormSP", "SCSP", "LMSP"), "Dot sample sel 1 Neurotime All")
+p6F <- p6F + scale_y_discrete(labels = setNames(sm$figure_label, sm$sampleName))
+save_pdf(p6F, "Fig6F_neutrotime_dotplot_spleen.pdf", width = length(genes) * 0.25 + 2, height = 4)
+save_pdf(dot_by_condition(obj, c("NormSP", "SCSP", "LMSP"), "Dot sample sel 1 Neurotime All", article = TRUE),
+         "Fig6F_neutrotime_dotplot_spleen.article_noaxis.pdf", width = length(genes) * 0.25, height = 6)
+show_plot(p6F)
+```
+
+```{r figS7B}
+pS7B <- dot_by_condition(obj, c("NormBM", "SCBM", "LMBM"), "Dot sample sel 2 Neurotime All")
+pS7B <- pS7B + scale_y_discrete(labels = setNames(sm$figure_label, sm$sampleName))
+save_pdf(pS7B, "SuppFig7B_neutrotime_dotplot_bonemarrow.pdf", width = length(genes) * 0.25 + 2, height = 4)
+save_pdf(dot_by_condition(obj, c("NormBM", "SCBM", "LMBM"), "Dot sample sel 2 Neurotime All", article = TRUE),
+         "SuppFig7B_neutrotime_dotplot_bonemarrow.article_noaxis.pdf", width = length(genes) * 0.25, height = 6)
+show_plot(pS7B)
+```

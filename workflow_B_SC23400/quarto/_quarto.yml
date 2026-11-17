@@ -1,0 +1,33 @@
+project:
+  type: book
+  output-dir: output/book          # rendered HTML goes to the untracked output/ folder
+
+book:
+  title: "Workflow B - SC23400 neutrophils (Fig 6, 7, Supp 6, 7)"
+  chapters:
+    - index.qmd
+    - 01_build_SC23400_object.qmd
+    - 02_subset_neutrophils_554_to_560.qmd
+    - 03_build_neutrophil_object.qmd
+    - 04_import_cluster_annotation.qmd
+    - 05_dge_glmGamPoi.qmd
+    - 06_enrichment_hallmark.qmd
+    - fig_6C_6E_umaps.qmd
+    - fig_6D_cluster_percent_barchart.qmd
+    - fig_6F_S7B_neutrotime_dotplots_by_condition.qmd
+    - fig_S6D_neutrotime_dotplot_by_cluster.qmd
+    - fig_7A_S7A_MA_volcano.qmd
+    - fig_S6F_hallmark_barplot.qmd
+    - fig_not_in_repo_S6E_S6PQ.md
+
+knitr:
+  opts_knit:
+    root.dir: ".."   # run code from the workflow folder (config.R, R/, design/ live there)
+
+execute:
+  freeze: false
+
+format:
+  html:
+    toc: true
+    code-fold: false

@@ -1,0 +1,51 @@
+---
+title: "04 Import expert cluster annotation and sample colours"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+The expert names/colours (`design/clusters_neutro_560.tsv`, copied from 560
+`design/customClusterAnnotation.txt`) are imported, never re-derived. In a recompute the Seurat cluster
+numbering can change, so the names are transferred **by cell barcode** from the saved original object
+when it is readable (exact), and by `seurat_clusters` id otherwise (valid only if the numbering reproduces;
+check the cross-table).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r import}
+cl <- read_design("design/clusters_neutro_560.tsv")
+sm <- read_design("design/samples_neutro_560.tsv")
+obj <- readRDS(RECOMP_SEURAT_560)
+
+if (file.exists(SAVED_SEURAT_560)) {
+  saved_md <- readRDS(SAVED_SEURAT_560)@meta.data
+  obj$clusterName_by_cell <- saved_md$clusterName[match(colnames(obj), rownames(saved_md))]
+  print(table(recomputed_cluster = obj$seurat_clusters, original_name = obj$clusterName_by_cell, useNA = "ifany"))
+}
+obj$clusterName <- cl$clusterName[match(as.character(obj$seurat_clusters), cl$seurat_clusters)]
+if (!is.null(obj$clusterName_by_cell)) {
+  agree <- mean(obj$clusterName == obj$clusterName_by_cell, na.rm = TRUE)
+  message("agreement of id-based and barcode-based names: ", round(agree, 4))
+  if (agree < 0.95) {
+    message("cluster numbering changed -> using barcode-based names")
+    # cells absent from the original object (QC/subset differences) get the majority original name of
+    # their recomputed cluster
+    maj <- tapply(obj$clusterName_by_cell, obj$seurat_clusters, function(x) names(which.max(table(x))))
+    obj$clusterName <- ifelse(is.na(obj$clusterName_by_cell), maj[as.character(obj$seurat_clusters)],
+                              obj$clusterName_by_cell)
+  }
+}
+obj$clusterName  <- factor(obj$clusterName, levels = cl$clusterName[order(as.numeric(cl$clusterOrder))])
+obj$clusterColor <- cl$clusterColor[match(as.character(obj$clusterName), cl$clusterName)]
+obj$sampleColor  <- sm$sampleColor[match(obj$sampleName, sm$sampleName)]
+table(obj$sampleName, obj$clusterName)
+saveRDS(obj, RECOMP_SEURAT_560)
+```

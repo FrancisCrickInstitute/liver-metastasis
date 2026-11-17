@@ -1,0 +1,40 @@
+---
+title: "Supp Fig 6F: Hallmark enrichment, spleen LM vs naive"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/figs quarto render quarto/fig_S6F_hallmark_barplot.qmd` (or `Rscript -e 'quarto::quarto_render("quarto/fig_S6F_hallmark_barplot.qmd")'`)
+from this folder. `REPRO_MODE=saved_intermediate` (default) redraws from the original saved
+intermediates (read-only); `REPRO_MODE=recompute` uses the outputs of steps 01-06 in `WORK_DIR`.
+
+Redrawn from the saved enrichment table (`SAVED_ENRICH_XLSX`, comparison LMSP vs NormSP)
+(E2F +20.10, G2M +15.73, mitotic spindle +7.97, mTORC1 +0.67, ..., TNFa/NF-kB -38.81).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r data}
+if (REPRO_MODE == "recompute") {
+  top <- utils::read.csv(file.path(RECOMP_ENRICH_DIR, "DGE_LMSP_vs_NormSP.hallmark.top10.csv"))
+} else {
+  top <- as.data.frame(readxl::read_excel(SAVED_ENRICH_XLSX, sheet = "DGE_LMSP_vs_NormSP_comp_2"))
+  # NOTE (as run): columns 'direction' and 'comparison' in this sheet are mislabelled; log10FDR sign is correct
+  # The sheet holds ALL terms with p.adjust-cutoff 0.5; the plot shows the top 10 per direction (as run).
+  top <- do.call(rbind, lapply(split(top, top$log10FDR > 0),
+                               function(d) utils::head(d[order(abs(d$log10FDR), decreasing = TRUE), ], 10)))
+}
+top[, c("ID", "GeneRatio", "BgRatio", "p.adjust", "log10FDR")]
+```
+
+```{r figS6F}
+pS6F <- plot_enrichment_bars(top, "Comparison DGE_LMSP_vs_NormSP enriched genes")
+save_pdf(pS6F, "SuppFig6F_hallmark_spleen_LM_vs_naive.pdf")
+show_plot(pS6F)
+```

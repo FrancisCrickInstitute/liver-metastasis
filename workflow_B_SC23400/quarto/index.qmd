@@ -1,0 +1,9 @@
+---
+title: "Workflow B - SC23400 neutrophils"
+---
+
+{{< include ../README_workflow.md >}}
+
+## CellRanger
+
+{{< include ../00_cellranger/README.md >}}

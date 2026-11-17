@@ -1,0 +1,11 @@
+# Neutrophil subset samples as run (names, labels, colours, QC cut-offs).
+# sampleColor = colour stored in the saved 560 Seurat object (as run); sampleColor_designfile = design/sampleAnnotation.txt (alphabetical; differs for SC/Norm samples).
+# figure_label = label used in the article panels.
+# input_matrix_original = file name in SAVED_NEUTRO_MATRIX_DIR (config.R).
+sampleName	cellranger_sample_id	organ	condition	figure_label	sampleColor	sampleColor_designfile	mt_cutoff	min_features	max_features	input_matrix_original
+LMBM	4_LM_BM	BoneMarrow	LM	LM BM	#F8766D	#F8766D	10	200	10000	input_LMBM_C1C5C10C7.txt
+LMSP	5_LM_SP	Spleen	LM	Spleen (LM present)	#B79F00	#B79F00	15	200	10000	input_LMSP_C1C5C10C7.txt
+SCBM	8_SC_BM	BoneMarrow	SC	SC BM	#00BA38	#619CFF	10	200	10000	input_SCBM_C1C5C10C7.txt
+SCSP	9_SC_SP	Spleen	SC	Spleen (SC present)	#00BFC4	#F564E3	15	200	10000	input_SCSP_C1C5C10C7.txt
+NormBM	11_Norm_BM	BoneMarrow	Naive	Naive BM	#619CFF	#00BA38	10	200	10000	input_NormBM_C1C5C10C7.txt
+NormSP	12_Norm_SP	Spleen	Naive	Naive spleen	#F564E3	#00BFC4	10	200	10000	input_NormSP_C1C5C10C7.txt

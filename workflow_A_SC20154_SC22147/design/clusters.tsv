@@ -1,0 +1,26 @@
+seurat_clusters	clusterName	clusterName_clean	clusterColor	clusterOrder
+0	CD8pos	CD8pos	#f53224	5
+1	Mac_1	Mac_1	#00A5FF	19
+2	Mac_2	Mac_2	#0074b3	20
+3	Melanoma	Melanoma	#ED8141	23
+4	Skeletal_muscle	Skeletal_muscle	#E08B00	25
+5	B_cell	B_cell	#00B81F	6
+6	Mac_3	Mac_3	#0095e6	21
+7	Monocyte	Monocyte	#00B8E5	8
+8	Hepatocyte	Hepatocyte	#CF9400	17
+9	Naive_CD4pos	Naive_CD4pos	#dc180a	2
+10	CD4pos_Th1	CD4pos_Th1	#990066	1
+11	Mac_4	Mac_4	#0084cd	22
+12	Kupffer	Kupffer	#00BDD0	18
+13	Melanoma_2	Melanoma_2	#BB9D00	13
+14	T_Reg	T_Reg	#660033	4
+15	Fibroblast	Fibroblast	#A3A500	16
+16	NK cell	NK_cell	#99ccff	3
+17	Endo_1	Endo_1	#FF6C91	14
+18	Migratory_Dc	Migratory_Dc	#7997FF	11
+19	Neutrophil	Neutrophil	#00BF7D	9
+20	cDc1	cDc1	#CF78FF	12
+21	Plasmacytoid_Dc	Plasmacytoid_Dc	#AC88FF	10
+22	RBC	RBC	#FF65AE	24
+23	Endo_2	Endo_2	#ff396b	15
+24	Mast_cell	Mast_cell	#cc99cc	7

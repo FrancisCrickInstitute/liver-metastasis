@@ -1,0 +1,19 @@
+# R packages for workflow_B_SC23400 (target: apptainer r450.python310.ubuntu.22.04, R 4.5.0)
+# Original runs: R 4.3.1 container, Seurat 5.0.x (Methods: 5.0.0), glmGamPoi 1.12.2,
+# clusterProfiler via renv (see 554/560 module renv.lock files), CellRanger 7.2.0.
+# --- CRAN
+Seurat            # >= 5.1 (SketchData, IntegrateLayers, ProjectIntegration, ProjectData)
+SeuratObject      # >= 5.0
+harmony           # HarmonyIntegration backend
+Matrix
+ggplot2
+ggrepel
+dplyr
+tidyr
+scales
+readxl
+msigdbr           # >= 10 uses collection=; older versions use category=
+quarto            # R wrapper to render the .qmd files
+# --- Bioconductor
+glmGamPoi
+clusterProfiler

@@ -1,0 +1,34 @@
+---
+title: "05 Differential expression between conditions (glmGamPoi, as run)"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+Single-cell glmGamPoi DGE as run on 2024-05-29. Nine sample-vs-sample
+comparisons (`design/dge_comparisons_560.tsv`); Fig 7A = LMSP vs NormSP, Supp 7A = LMBM vs NormBM.
+Writes one csv per comparison to `RECOMP_DGE_DIR`.
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r dge}
+dir.create(RECOMP_DGE_DIR, recursive = TRUE, showWarnings = FALSE)
+comps <- read_design("design/dge_comparisons_560.tsv")
+obj <- readRDS(RECOMP_SEURAT_560)
+obj <- JoinLayers(obj, assay = "RNA")
+for (i in seq_len(nrow(comps))) {
+  # NOTE (as run): cells are replicates (n = 1 CellRanger sample per condition); Methods/legends say n = 5 mice
+  res <- dge_glmgampoi(obj, comps$groupA[i], comps$groupB[i])
+  utils::write.csv(res, file.path(RECOMP_DGE_DIR, paste0(comps$name[i], ".csv")), row.names = FALSE)
+  message(comps$name[i], ": up ", sum(dge_status(res) == "Up"), ", down ", sum(dge_status(res) == "Down"))
+}
+```
+For reference, the saved original results (`SAVED_OBIO_560`) give: LMSP vs NormSP up 602 / down 500,
+LMBM vs NormBM up 1491 / down 618 (padj < 0.05, any logFC).

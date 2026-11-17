@@ -1,0 +1,47 @@
+---
+title: "Fig 7A (spleen LM vs naive) and Supp 7A (BM LM vs naive): MA and volcano plots"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/figs quarto render quarto/fig_7A_S7A_MA_volcano.qmd` (or `Rscript -e 'quarto::quarto_render("quarto/fig_7A_S7A_MA_volcano.qmd")'`)
+from this folder. `REPRO_MODE=saved_intermediate` (default) redraws from the original saved
+intermediates (read-only); `REPRO_MODE=recompute` uses the outputs of steps 01-06 in `WORK_DIR`.
+
+MA plots of the LMSP vs NormSP (Fig 7A) and LMBM vs NormBM (Supp 7A) comparisons.
+Volcano plots are added per project convention (not published).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r data}
+get_dge <- function(name) {
+  if (REPRO_MODE == "recompute") utils::read.csv(file.path(RECOMP_DGE_DIR, paste0(name, ".csv")))
+  else saved_dge(name, dge_tab)
+}
+if (REPRO_MODE != "recompute") dge_tab <- read_saved_dge_table(SAVED_OBIO_560)
+lm_sp <- get_dge("DGE_LMSP_vs_NormSP")
+lm_bm <- get_dge("DGE_LMBM_vs_NormBM")
+sapply(list(LMSP_vs_NormSP = lm_sp, LMBM_vs_NormBM = lm_bm), function(d) table(dge_status(d)))
+```
+
+```{r fig7A}
+lab_lm <- c(Up = "Up in LM", Down = "Down in LM", Unchanged = "Unchanged")
+p7A <- plot_ma(lm_sp, "Spleen: LM present vs. naive (LMSP vs NormSP)", lab_lm, highlight = "S100a9")
+save_pdf(p7A, "Fig7A_MA_spleen_LM_vs_naive.pdf")
+save_pdf(plot_volcano(lm_sp, "Volcano DGE LMSP vs NormSP"), "Fig7A_companion_volcano_spleen_LM_vs_naive.pdf")
+show_plot(p7A)
+```
+
+```{r figS7A}
+pS7A <- plot_ma(lm_bm, "Bone marrow with LM present vs. naive (LMBM vs NormBM)", lab_lm)
+save_pdf(pS7A, "SuppFig7A_MA_bonemarrow_LM_vs_naive.pdf")
+save_pdf(plot_volcano(lm_bm, "Volcano DGE LMBM vs NormBM"), "SuppFig7A_companion_volcano_bonemarrow_LM_vs_naive.pdf")
+show_plot(pS7A)
+```

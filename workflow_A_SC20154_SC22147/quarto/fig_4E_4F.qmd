@@ -1,0 +1,68 @@
+---
+title: "Fig 4E and 4F · Hallmark/GO-MF/pathway enrichment of neutrophil DEGs"
+---
+
+Originally generated on 2023-08-31 with R 4.0.3, Seurat 4.0.5, glmGamPoi 1.2.0 and clusterProfiler 3.18.1 (MSigDB 2017 collections).
+
+`REPRODUCE_PATH` selects one of three paths:
+
+- `saved_intermediate` (default): hypergeometric enrichment recomputed from the **saved 2023 DGE table** (`DGE_TABLE_S4_2023`). It uses the gene sets as run (MSigDB h v6.1, c5.mf v5.2, c2.cp v5.2; `GENESET_SOURCE=gmt2017`) and the same DEG rule. The 2023-08 enrichment table itself was not saved.
+- `digitised` (fallback): bar values digitised from the original vector figures (`reference_values/enrichment_digitised_V20230831.tsv`).
+- `recompute`: enrichment from steps 04/05.
+
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/out REPRODUCE_PATH=saved_intermediate quarto render quarto/fig_4E_4F.qmd`
+(or purl + Rscript). PDFs are written to `OUT_DIR` (default `output/figures/`).
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+suppressPackageStartupMessages(library(readr))
+panels <- list(
+  "Fig 4E" = list(name = "DGE_Neutrophil_SubcutNL_vs_Met",   contrast = 5,
+                  out = "Fig4E_enrichment_neutrophils_SC_vs_LM.pdf"),
+  "Fig 4F" = list(name = "DGE_Neut_SubcutnoLiver_vs_Subcut", contrast = 8,
+                  out = "Fig4F_enrichment_neutrophils_SCwithoutLM_vs_SCwithLM.pdf"))
+dge_from_saved <- function(pp, tab) data.frame(gene = tab$gene,
+  logFC = tab[[paste0("contrast_", pp$contrast, "_logFC_", pp$name)]],
+  padj  = tab[[paste0("contrast_", pp$contrast, "_padj_",  pp$name)]],
+  lg10p = tab[[paste0("contrast_", pp$contrast, "_lg10p_", pp$name)]],
+  avg_intensity = tab[[paste0("add_MA_cts_MA_Avg_", pp$name)]])
+get_dge <- if (REPRODUCE_PATH == "recompute") {
+  function(pp) read_tsv(file.path(WORK_DIR, "dge", paste0(pp$name, ".tsv")), show_col_types = FALSE)
+} else {
+  tab23 <- readxl::read_excel(DGE_TABLE_S4_2023); function(pp) dge_from_saved(pp, tab23)
+}
+```
+
+```{r enrichment}
+# NOTE (as run): "Reactome pathways" in the legend is the whole MSigDB c2 canonical-pathway collection
+# (Reactome + KEGG + PID + BIOCARTA). DEGs: |logFC| > 2*SD(logFC) & padj < 0.05; hypergeometric test
+# (clusterProfiler::enricher, BH), top 10 terms per direction; positive bars = up in group 1.
+if (REPRODUCE_PATH != "digitised") gs <- get_gene_sets(GENESET_SOURCE)
+for (pn in names(panels)) {
+  pp <- panels[[pn]]
+  if (REPRODUCE_PATH == "digitised") {
+    d <- read_tsv(ENR_DIGITISED_2023, show_col_types = FALSE)
+    d <- d[d$panel == pn, ]; d <- d[order(d$plot_order_top_to_bottom, decreasing = TRUE), ]
+    top <- data.frame(ID = d$ID_label, Collection = d$Collection, log10FDR = d$log10FDR)
+  } else {
+    df <- get_dge(pp); st <- deg_status(df$logFC, df$padj, "2SD")
+    enr <- run_two_sided_enrichment(df$gene[st == "Up"], df$gene[st == "Down"], gs, top_n = 10)
+    write_tsv(enr$all, file.path(OUT_DIR, sub(".pdf", "_enrichment_all_terms.tsv", pp$out)))
+    top <- enr$top
+  }
+  p <- enrichment_barplot(top, paste0("Comparison ", pp$name, " enriched genes"))
+  save_pdf(p, file.path(OUT_DIR, pp$out)); print(p)
+}
+```
+
+## Companion volcano and MA plots (project convention; not published)
+
+```{r dge-plots}
+for (pn in names(panels)) {
+  pp <- panels[[pn]]; df <- get_dge(pp); ttl <- gsub("_", " ", pp$name)
+  save_pdf(plot_volcano(df, ttl, status_rule = "2SD", line_sd = 2),
+           file.path(OUT_DIR, sub(".pdf", "_companion_volcano.pdf", pp$out)))
+  save_pdf(plot_ma(df, ttl, status_rule = "2SD", line_sd = 2),
+           file.path(OUT_DIR, sub(".pdf", "_companion_MA.pdf", pp$out)))
+}
+```

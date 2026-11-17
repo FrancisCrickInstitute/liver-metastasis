@@ -1,0 +1,17 @@
+# SC23400 full-object clusters (default names C0-C13; no expert names at this level).
+# neutrophil_source_for_560: clusters selected for the neutrophil subset (560 design abstract: C1, C5, C10, C7).
+seurat_clusters	clusterName	clusterColor	clusterOrder	neutrophil_source_for_560
+0	C0	#F8766D	0	no
+1	C1	#E38900	1	yes
+2	C2	#00C094	2	no
+3	C3	#00BFC4	3	no
+4	C4	#00B6EB	4	no
+5	C5	#06A4FF	5	yes
+6	C6	#A58AFF	6	no
+7	C7	#DF70F8	7	yes
+8	C8	#FB61D7	8	no
+9	C9	#FF66A8	9	no
+10	C10	#C49A00	10	yes
+11	C11	#99A800	11	no
+12	C12	#53B400	12	no
+13	C13	#00BC56	13	no

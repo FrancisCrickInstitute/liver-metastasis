@@ -1,0 +1,45 @@
+---
+title: "03 · Import expert cluster annotation and colours"
+---
+
+Expert names and colours are **imported** from `design/clusters.tsv`, the expert cluster annotation (version of 2023-04-06). They are never re-derived. Sample colours and labels come from `design/samples.tsv`.
+
+The expert names belong to the original 2022 cluster IDs. A recompute in R 4.5 will not reproduce the numbering exactly, so two modes are offered:
+
+- `ANNOTATION_MODE = "original_cell_map"` (default): transfer the original `seurat_clusters` per cell from the original object (read-only), then attach names and colours from `clusters.tsv`.
+- `ANNOTATION_MODE = "recomputed_clusters"`: apply `clusters.tsv` to the new cluster IDs. Use this only after checking the markers.
+
+```{r setup}
+source("config.R")
+suppressPackageStartupMessages({ library(Seurat); library(dplyr); library(readr) })
+ANNOTATION_MODE <- Sys.getenv("ANNOTATION_MODE", "original_cell_map")
+OsC <- readRDS(file.path(WORK_DIR, "02_integrated.rds"))
+clusters <- read_tsv(CLUSTERS_TSV, show_col_types = FALSE, col_types = cols(seurat_clusters = "c"))
+samples  <- read_tsv(SAMPLES_TSV,  show_col_types = FALSE)
+```
+
+```{r cluster-ids}
+bc_key <- function(sample, cell) paste0(sample, "|", regmatches(cell, regexpr("[ACGT]{16}", cell)))
+if (ANNOTATION_MODE == "original_cell_map") {
+  orig <- readRDS(ORIG_SEURAT_V5)                      # read-only, ~15 GB
+  om <- orig@meta.data[, c("sampleName", "seurat_clusters")]
+  om$key <- bc_key(om$sampleName, rownames(om)); rm(orig); gc()
+  key <- bc_key(OsC$sampleName, colnames(OsC))
+  OsC$seurat_clusters_orig <- as.character(om$seurat_clusters[match(key, om$key)])
+  message(sprintf("%.1f %% of recomputed cells matched to an original cell",
+                  100 * mean(!is.na(OsC$seurat_clusters_orig))))
+  OsC <- subset(OsC, cells = colnames(OsC)[!is.na(OsC$seurat_clusters_orig)])
+  OsC$seurat_clusters <- OsC$seurat_clusters_orig
+}
+```
+
+```{r annotate}
+md <- data.frame(seurat_clusters = as.character(OsC$seurat_clusters), row.names = colnames(OsC))
+md <- left_join(md, clusters, by = "seurat_clusters")
+OsC$clusterName  <- md$clusterName_clean      # spaces -> "_" as in the original ("NK cell" -> "NK_cell")
+OsC$clusterColor <- md$clusterColor
+OsC$sampleColor  <- samples$sampleColor[match(OsC$sampleName, samples$sampleName)]
+OsC$cluster_sample <- paste0(OsC$clusterName, "_", OsC$sampleName)   # DGE group key used by all comparisons
+table(OsC$clusterName, OsC$sampleName)
+saveRDS(OsC, file.path(WORK_DIR, "03_annotated.rds"))
+```

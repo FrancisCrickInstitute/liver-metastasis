@@ -1,0 +1,39 @@
+---
+title: "Supp Fig 6D: neutrotime dot plot by Neutrophil_1-4"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/figs quarto render quarto/fig_S6D_neutrotime_dotplot_by_cluster.qmd` (or `Rscript -e 'quarto::quarto_render("quarto/fig_S6D_neutrotime_dotplot_by_cluster.qmd")'`)
+from this folder. `REPRO_MODE=saved_intermediate` (default) redraws from the original saved
+intermediates (read-only); `REPRO_MODE=recompute` uses the outputs of steps 01-06 in `WORK_DIR`.
+
+Seurat::DotPlot (dot.scale 4) of the neutrotime genes by cluster, landscape layout.
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+```{r genes}
+ng <- read_design("design/neutrotime_genes.tsv")
+ng <- ng[order(match(ng$gene_set, c("Neurotime_early", "Neurotime_late")), as.numeric(ng$order)), ]
+genes <- unique(ng$gene[ng$use_in_S6D == "TRUE"])   # as published: includes Lyz2, omits Arhgdib and Fth1
+obj <- load_neutro_object()
+genes <- genes[genes %in% rownames(obj)]
+```
+
+```{r figS6D}
+cl <- read_design("design/clusters_neutro_560.tsv")
+# NOTE (as run): ALL cells (bone marrow + spleen); the legend says splenic neutrophils.
+obj$clusterName <- factor(as.character(obj$clusterName), levels = rev(cl$clusterName[order(as.numeric(cl$clusterOrder))]))
+Idents(obj) <- "clusterName"
+pS6D <- DotPlot(obj, features = genes, dot.scale = 4, col.min = 0, col.max = 5, assay = "RNA") +
+  ggtitle("Dot V2 landscape Neurotime All") + coord_fixed() + theme_bw() +
+  theme(axis.title = element_blank(), axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, face = "italic"))
+save_pdf(pS6D, "SuppFig6D_neutrotime_dotplot_by_cluster.pdf", width = length(genes) * 0.25 + 2, height = 4)
+show_plot(pS6D)
+```

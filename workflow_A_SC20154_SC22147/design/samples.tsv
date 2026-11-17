@@ -1,0 +1,11 @@
+sampleName	limsID	series	experiment	mouse	meta_Type	meta_Location	condition_label	mt_cutoff	min_features	max_features	sampleColor	sampleOrder	cellranger_outs
+LiverNormalM1R1	LEE1122A2	SC20154	R1	M1	Normal	Liver	Naive liver	12.5	200	10000	#cc0000	5	LEE1122A2/outs/filtered_feature_bc_matrix
+SubcutNoLiverMetM2R1	LEE1122A3	SC20154	R1	M2	Subcut	NoLiver	SC met	12.5	200	10000	#351c75	9	LEE1122A3/outs/filtered_feature_bc_matrix
+BackgroundLiverM3R1	LEE1122A4	SC20154	R1	M3	Background	Liver	Non-involved liver	12.5	200	10000	#B45F06	1	LEE1122A4/outs/filtered_feature_bc_matrix
+LiverMetM3R1	LEE1122A5	SC20154	R1	M3	Met	Liver	Liver met	12.5	200	10000	#6AA84F	3	LEE1122A5/outs/filtered_feature_bc_matrix
+SubcutM3R1	LEE1122A6	SC20154	R1	M3	Subcut	NoLiver	SC met (LM present)	12.5	200	10000	#45818e	7	LEE1122A6/outs/filtered_feature_bc_matrix
+LiverNormalM1R2	LEE4902A1	SC22147	R2	M1	Normal	Liver	Naive liver	10.0	200	10000	#d63232	6	LEE4902A1/outs/filtered_feature_bc_matrix
+SubcutNoLiverMetM2R2	LEE4902A2	SC22147	R2	M2	Subcut	NoLiver	SC met	10.0	200	10000	#5d4990	10	LEE4902A2/outs/filtered_feature_bc_matrix
+BackgroundLiverM3R2	LEE4902A3	SC22147	R2	M3	Background	Liver	Non-involved liver	10.0	200	10000	#c37e37	2	LEE4902A3/outs/filtered_feature_bc_matrix
+LiverMetM3R2	LEE4902A4	SC22147	R2	M3	Met	Liver	Liver met	10.0	200	10000	#87b972	4	LEE4902A4/outs/filtered_feature_bc_matrix
+SubcutM3R2	LEE4902A5	SC22147	R2	M3	Subcut	NoLiver	SC met (LM present)	10.0	200	10000	#6a9aa4	8	LEE4902A5/outs/filtered_feature_bc_matrix

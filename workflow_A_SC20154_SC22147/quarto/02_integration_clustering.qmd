@@ -1,0 +1,41 @@
+---
+title: "02 · Integration (rPCA), cell-cycle regression, PCA/UMAP, clustering"
+---
+
+As run in 2022 (Seurat 4.0.5). The embedding and cluster IDs in **all** later objects come from this step, including the 2024 and 2026 Seurat-5 objects, which keep the same UMAP and clusters.
+
+```{r setup}
+source("config.R")
+suppressPackageStartupMessages(library(Seurat))
+options(Seurat.object.assay.version = "v3")
+sample_list <- readRDS(file.path(WORK_DIR, "01_sample_list.rds"))
+```
+
+```{r integrate}
+# NOTE (as run): data were integrated (rPCA anchors on log-normalised data, because >= 10 samples);
+# the Methods do not mention integration. A later Seurat-5 sketch/Harmony integration was NOT used
+# for the published embedding.
+features <- SelectIntegrationFeatures(object.list = sample_list)
+sample_list <- lapply(sample_list, function(x) {
+  x <- ScaleData(x, features = features, verbose = FALSE)
+  RunPCA(x, features = features, verbose = FALSE)
+})
+k.filter <- min(K_FILTER, min(sapply(sample_list, ncol)) - 1)
+anchors <- FindIntegrationAnchors(object.list = sample_list, reduction = INTEGRATION,
+                                  dims = 1:N_PCS, k.filter = k.filter)
+OsC <- IntegrateData(anchorset = anchors, dims = 1:N_PCS, k.weight = k.filter)
+OsC$cellID <- colnames(OsC)
+```
+
+```{r reduce-cluster}
+DefaultAssay(OsC) <- "integrated"
+OsC <- ScaleData(OsC, vars.to.regress = VARS_TO_REGRESS, verbose = FALSE)   # CC_Difference
+OsC <- RunPCA(OsC, npcs = N_PCS, verbose = FALSE)
+set.seed(RANDOM_SEED)
+OsC <- RunUMAP(OsC, reduction = "pca", dims = 1:N_PCS)
+OsC <- FindNeighbors(OsC, reduction = "pca", dims = 1:N_PCS)
+OsC <- FindClusters(OsC, resolution = CLUSTER_RES)
+DefaultAssay(OsC) <- "RNA"
+table(OsC$seurat_clusters)
+saveRDS(OsC, file.path(WORK_DIR, "02_integrated.rds"))
+```

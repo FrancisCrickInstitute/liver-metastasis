@@ -1,0 +1,50 @@
+# Source: 554 refdata/SC23400.mm.reference.signatures.txt columns Neurotime_early / Neurotime_late (row 1 = description 'Neurotime signatures from Becki', dropped).
+# Neurotime_All = early followed by late (file order). Genes absent from the Flex probe set are dropped at plot time (as run).
+# use_in_6F_S7B = FALSE for Lyz2: removed from the published Fig 6F / Supp 7B panels (present in the report plots and in Supp 6D).
+# use_in_S6D = FALSE for Arhgdib and Fth1: absent from the published Supp 6D panel (present in the report plot).
+gene_set	order	gene	use_in_6F_S7B	use_in_S6D
+Neurotime_early	1	Lyz2	FALSE	TRUE
+Neurotime_early	2	Retnlg	TRUE	TRUE
+Neurotime_early	3	Lgals3	TRUE	TRUE
+Neurotime_early	4	Mmp8	TRUE	TRUE
+Neurotime_early	5	Ifitm6	TRUE	TRUE
+Neurotime_early	6	Ly6g	TRUE	TRUE
+Neurotime_early	7	Pfn1	TRUE	TRUE
+Neurotime_early	8	Cybb	TRUE	TRUE
+Neurotime_early	9	Cd177	TRUE	TRUE
+Neurotime_early	10	Mgst1	TRUE	TRUE
+Neurotime_early	11	Pglyrp1	TRUE	TRUE
+Neurotime_early	12	Ltf	TRUE	TRUE
+Neurotime_early	13	Prdx5	TRUE	TRUE
+Neurotime_early	14	Lcn2	TRUE	TRUE
+Neurotime_early	15	Ngp	TRUE	TRUE
+Neurotime_early	16	Adpgk	TRUE	TRUE
+Neurotime_early	17	Anxa1	TRUE	TRUE
+Neurotime_early	18	Arhgdib	TRUE	FALSE
+Neurotime_early	19	Ly6c2	TRUE	TRUE
+Neurotime_early	20	Camp	TRUE	TRUE
+Neurotime_early	21	Dstn	TRUE	TRUE
+Neurotime_early	22	Chil3	TRUE	TRUE
+Neurotime_early	23	Wfdc21	TRUE	TRUE
+Neurotime_early	24	Serpinb1a	TRUE	TRUE
+Neurotime_late	1	Il1b	TRUE	TRUE
+Neurotime_late	2	Ccl6	TRUE	TRUE
+Neurotime_late	3	Fth1	TRUE	FALSE
+Neurotime_late	4	H2-d1	TRUE	TRUE
+Neurotime_late	5	Dusp1	TRUE	TRUE
+Neurotime_late	6	Junb	TRUE	TRUE
+Neurotime_late	7	Ifitm1	TRUE	TRUE
+Neurotime_late	8	Fxyd5	TRUE	TRUE
+Neurotime_late	9	Ifitm2	TRUE	TRUE
+Neurotime_late	10	Malat1	TRUE	TRUE
+Neurotime_late	11	Btg1	TRUE	TRUE
+Neurotime_late	12	Tyrobp	TRUE	TRUE
+Neurotime_late	13	Jund	TRUE	TRUE
+Neurotime_late	14	Ftl1	TRUE	TRUE
+Neurotime_late	15	Srgn	TRUE	TRUE
+Neurotime_late	16	Csf3r	TRUE	TRUE
+Neurotime_late	17	Wfdc17	TRUE	TRUE
+Neurotime_late	18	Rps27	TRUE	TRUE
+Neurotime_late	19	Msrb1	TRUE	TRUE
+Neurotime_late	20	Fau	TRUE	TRUE
+Neurotime_late	21	Rp	TRUE	TRUE

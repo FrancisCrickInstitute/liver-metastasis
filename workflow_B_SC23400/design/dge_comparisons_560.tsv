@@ -1,0 +1,11 @@
+# DGE comparisons as run (compID 1-9). logFC > 0 = higher in groupA. Grouping column: sampleName.
+compID	groupA	groupB	name	used_in_panel
+1	SCSP	NormSP	DGE_SCSP_vs_NormSP	
+2	LMSP	NormSP	DGE_LMSP_vs_NormSP	Fig 7A; Supp 6F
+3	LMSP	SCSP	DGE_LMSP_vs_SCSP	
+4	SCBM	NormBM	DGE_SCBM_vs_NormBM	
+5	LMBM	NormBM	DGE_LMBM_vs_NormBM	Supp 7A
+6	LMBM	SCBM	DGE_LMBM_vs_SCBM	
+7	NormSP	NormBM	DGE_NormSP_vs_NormBM	
+8	SCSP	SCBM	DGE_SCSP_vs_SCBM	
+9	LMSP	LMBM	DGE_LMSP_vs_LMBM	

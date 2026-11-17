@@ -1,0 +1,24 @@
+[gene-expression],,
+reference,/nemo/svc/reference/Genomics/10x/10x_transcriptomes/refdata-gex-mm10-2020-A,
+probe-set,/nemo/stp/sequencing/working/live/Informatics/scripts/cellranger-for-ASF-QC-only/Chromium_Mouse_Transcriptome_Probe_Set_v1.0_mm10-2020-A.csv,
+no-bam,FALSE,
+,,
+[libraries],,
+fastq_id,fastqs,feature_types
+LEE6634A1,/nemo/stp/sequencing/outputs/babs/data/sahaie/rebecca.lee/SC23400/primary_data/231218_A01366_0496_BHVWMJDSX7/fastq/,Gene Expression
+,,
+[samples],,
+sample_id,probe_barcode_ids,description
+1_LM_SC,BC001,sample
+2_LM_LM,BC002,sample
+3_LM_LB,BC003,sample
+4_LM_BM,BC004,sample
+5_LM_SP,BC005|BC013,sample
+6_SC_SC,BC006,sample
+7_SC_LB,BC007,sample
+8_SC_BM,BC008,sample
+9_SC_SP,BC009|BC014,sample
+10_Norm_LB,BC010,sample
+11_Norm_BM,BC011,sample
+12_Norm_SP,BC012|BC015,sample
+11_testbuffer_with_enhancer,BC016,sample

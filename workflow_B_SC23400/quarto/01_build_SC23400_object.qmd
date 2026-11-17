@@ -1,0 +1,100 @@
+---
+title: "01 Build the SC23400 (554) object from CellRanger output"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+Rebuilds the full SC23400 object (project 554) from the CellRanger multi per-sample matrices,
+with the steps as run on 2024-03-11 (Seurat 5 sketch + Harmony). Output: `RECOMP_SEURAT_554` in `WORK_DIR`. Only needed for the full recompute;
+the subset in step 02 can instead start from the saved 554 object (`SAVED_SEURAT_554`).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+## Per-sample load and QC
+
+```{r load-qc}
+samples <- read_design("design/samples_SC23400_554.tsv")
+cc <- mouse_cc_genes()
+
+per_sample <- lapply(seq_len(nrow(samples)), function(i) {
+  s <- samples[i, ]
+  m <- Seurat::Read10X(file.path(CELLRANGER_DIR, s$cellranger_sample_id,
+                                 "count/sample_filtered_feature_bc_matrix"), gene.column = 2)
+  colnames(m) <- sub("-1$", "", colnames(m))      # as run: strip "-1" suffix when barcodes stay unique
+  o <- CreateSeuratObject(counts = m, project = s$sampleName, min.cells = 0,
+                          min.features = as.numeric(s$min_features))
+  o$sampleName <- s$sampleName
+  o$sampleID   <- s$sampleName
+  o[["percent_mt"]] <- PercentageFeatureSet(o, pattern = "^mt-")
+  # NOTE (as run): per-sample mito cut-off 10 % (BM, LMLB, NormSP) or 15 % (LMSP, SCSP); Methods say 12.5 %
+  o <- subset(o, subset = nFeature_RNA > as.numeric(s$min_features) &
+                          nFeature_RNA < as.numeric(s$max_features) &
+                          percent_mt   < as.numeric(s$mt_cutoff))
+  o <- NormalizeData(o)
+  o <- FindVariableFeatures(o)
+  o <- CellCycleScoring(o, s.features = cc$s, g2m.features = cc$g2m, set.ident = TRUE)
+  o
+})
+names(per_sample) <- samples$sampleName
+sapply(per_sample, ncol)
+```
+
+## Merge, sketch, integrate (Harmony), cluster
+
+```{r integrate}
+counts <- lapply(per_sample, function(o) LayerData(o, layer = "counts"))
+meta   <- do.call(rbind, lapply(per_sample, function(o) o@meta.data))
+meta$meta_TumorState <- samples$meta_TumorState[match(meta$sampleName, samples$sampleName)]
+meta$meta_Organ      <- samples$meta_Organ[match(meta$sampleName, samples$sampleName)]
+obj  <- CreateSeuratObject(counts = counts, meta.data = meta)
+obj  <- JoinLayers(obj)
+obj  <- NormalizeData(obj)
+obj  <- FindVariableFeatures(obj)
+
+# NOTE (as run): the original code caps the sketch at nrow(RNA assay) = number of GENES, not cells.
+# For 554 this gave a 19,059-cell LeverageScore sketch (UMAP/clusters learned on it, then projected).
+n_sketch <- min(N_SKETCH_MAX, nrow(obj[["RNA"]]))
+obj <- SketchData(obj, ncells = n_sketch, method = "LeverageScore", sketched.assay = "sketch")
+obj[["sketch"]] <- split(obj[["sketch"]], f = obj$sampleName[colnames(obj[["sketch"]])])   # as run: split(OsC, f = sampleName) on the default (sketch) assay
+DefaultAssay(obj) <- "sketch"
+obj <- NormalizeData(obj)
+obj <- FindVariableFeatures(obj)
+obj <- ScaleData(obj, vars.to.regress = VARS_TO_REGRESS)   # NOTE (as run): no CC_Difference regression
+obj <- RunPCA(obj, npcs = N_PCS, reduction.name = "pca.sketch", reduction.key = "PCsketch_")
+# NOTE (as run): harmony.reg.vars (meta_TumorState, meta_Organ) not passed; Harmony corrects the
+# split layers, i.e. one batch per sample.
+obj <- IntegrateLayers(obj, method = HarmonyIntegration, orig.reduction = "pca.sketch",
+                       new.reduction = "harmony.sketch", verbose = FALSE)
+obj <- RunUMAP(obj, dims = 1:N_PCS, reduction = "harmony.sketch", reduction.name = "umap.harmony.sketch",
+               reduction.key = "UMAPharmonysketch_", return.model = TRUE)
+obj <- FindNeighbors(obj, reduction = "harmony.sketch", dims = 1:N_PCS)
+obj <- FindClusters(obj, resolution = CLUSTER_RES, cluster.name = "seurat_clusters_sketch")
+obj <- JoinLayers(obj)
+obj <- ProjectIntegration(obj, sketched.assay = "sketch", assay = "RNA", reduction = "harmony.sketch")
+obj <- ProjectData(obj, assay = "RNA", full.reduction = "harmony.sketch.full", sketched.assay = "sketch",
+                   sketched.reduction = "harmony.sketch", umap.model = "umap.harmony.sketch",
+                   dims = 1:N_PCS, refdata = list(seurat_clusters = "seurat_clusters_sketch"))
+obj[["umap"]] <- obj[["full.umap.harmony.sketch"]]
+DefaultAssay(obj) <- "RNA"
+obj <- CellCycleScoring(obj, s.features = cc$s, g2m.features = cc$g2m, set.ident = FALSE)  # as run: re-scored on full RNA
+table(obj$sampleName, obj$seurat_clusters)
+```
+
+## Import (default) cluster names and save
+
+```{r save}
+cl <- read_design("design/clusters_SC23400_554.tsv")
+obj$clusterName  <- cl$clusterName[match(as.character(obj$seurat_clusters), cl$seurat_clusters)]
+obj$clusterColor <- cl$clusterColor[match(as.character(obj$seurat_clusters), cl$seurat_clusters)]
+# NOTE: cluster numbering in a recompute may differ from the original; compare with the saved object
+# before using NEUTRO_CLUSTERS_554 on recomputed clusters (see step 02).
+saveRDS(obj, RECOMP_SEURAT_554)
+```

@@ -1,0 +1,38 @@
+---
+title: "Supp 7C · MA plot, neutrophils in liver vs subcutaneous metastases (S100a9 highlighted)"
+---
+
+Originally generated in October 2024 with R 4.0.3, Seurat 4.0.5 and glmGamPoi 1.2.0.
+
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/out REPRODUCE_PATH=saved_intermediate quarto render quarto/fig_S7C.qmd`
+(or `Rscript -e 'quarto::quarto_render("quarto/fig_S7C.qmd")'`). PDFs are written to `OUT_DIR` (default `output/figures/`).
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+name <- "DGE_Neutrophil_Met_vs_SubcutNL"; title <- "DGE Neutrophil Met vs SubcutNL"
+```
+
+```{r data}
+if (REPRODUCE_PATH != "recompute") {   # saved_intermediate (also used for saved_dge)
+  # Full (unfiltered) sheet of the Oct-2024 Seurat-4 rework; equals -1 x the 2023 SubcutNL_vs_Met DGE.
+  x <- readxl::read_excel(DGE_TABLE_S4_2024, sheet = "DGE_Neutrophil_Met_vs_Subcu_5")
+  df <- data.frame(gene = x$gene, logFC = x[[paste0("contrast_5_logFC_", name)]],
+                   padj = x[[paste0("contrast_5_padj_", name)]],
+                   lg10p = x[[paste0("contrast_5_lg10p_", name)]],
+                   avg_intensity = x[[paste0("add_MA_cts_MA_Avg_", name)]])
+} else {
+  # NOTE: in a recompute, set max_lfc = Inf (as in dge_comparisons.tsv) to mimic glmGamPoi 1.2.0.
+  df <- readr::read_tsv(file.path(WORK_DIR, "dge", paste0(name, ".tsv")), show_col_types = FALSE)
+}
+```
+
+```{r plots}
+# NOTE (as run): Seurat-4 colouring is Up/Down at |logFC| > 2*SD & padj < 0.05, with dashed lines at +-2 SD.
+# NOTE (as run): 2 samples per group (LiverMetM3R1/R2 vs SubcutNoLiverMetM2R1/R2; R2 contributes 3 neutrophils);
+# the legend says "n = 5 biological replicates".
+p_m <- plot_ma(df, title, status_rule = "2SD", line_sd = 2, seed = RANDOM_SEED, highlight = "S100a9")
+p_v <- plot_volcano(df, title, status_rule = "2SD", line_sd = 2, seed = RANDOM_SEED)
+save_pdf(p_m, file.path(OUT_DIR, "SuppFig7C_MA_neutrophils_LM_vs_SC.pdf"))
+save_pdf(p_v, file.path(OUT_DIR, "SuppFig7C_companion_volcano_neutrophils_LM_vs_SC.pdf"))
+p_m
+```

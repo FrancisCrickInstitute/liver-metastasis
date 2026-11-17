@@ -1,0 +1,6 @@
+dge_name	panels	generation	group1	group1_cells	group2	group2_cells	max_lfc	deg_rule	note
+DGE_CD8_Met_vs_LivNorm	Fig 4D	V5_2024_2026	CD8LivMet	CD8pos_LiverMetM3R1;CD8pos_LiverMetM3R2	CD8LivNorm	CD8pos_LiverNormalM1R1;CD8pos_LiverNormalM1R	10	gt0	as run: second naive entry is the typo CD8pos_LiverNormalM1R (matches no cells) -> LiverNormalM1R2 excluded
+DGE_Neutrophil_SubcutNL_vs_Met	Fig 4E	S4_2023	NeutSubcutNL	Neutrophil_SubcutNoLiverMetM2R1;Neutrophil_SubcutNoLiverMetM2R2	NeutMet	Neutrophil_LiverMetM3R1;Neutrophil_LiverMetM3R2	Inf	2SD	positive = up in SC (no LM)
+DGE_Neut_SubcutnoLiver_vs_Subcut	Fig 4F	S4_2023	NeutSubcutNoLiver	Neutrophil_SubcutNoLiverMetM2R1;Neutrophil_SubcutNoLiverMetM2R2	NeutSubcut	Neutrophil_SubcutM3R1;Neutrophil_SubcutM3R2	Inf	2SD	positive = up in SC without LM
+DGE_Neut_LivMetM3_vs_scM3	Supp 4L	V5_2026	Neut_LivMetM3	Neutrophil_LiverMetM3R1;Neutrophil_LiverMetM3R2	Neut_scM3	Neutrophil_SubcutM3R1;Neutrophil_SubcutM3R2	10	gt0	positive = up in LM; comparison added 07/2026
+DGE_Neutrophil_Met_vs_SubcutNL	Supp 7C	S4_2024_rework	NeutMet	Neutrophil_LiverMetM3R1;Neutrophil_LiverMetM3R2	NeutSubcutNL	Neutrophil_SubcutNoLiverMetM2R1;Neutrophil_SubcutNoLiverMetM2R2	Inf	2SD	positive = up in LM; numerically = -1 x DGE_Neutrophil_SubcutNL_vs_Met

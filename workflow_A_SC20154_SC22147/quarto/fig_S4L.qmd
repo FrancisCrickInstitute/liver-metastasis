@@ -1,0 +1,49 @@
+---
+title: "Supp 4L · Enrichment of neutrophil DEGs, LM vs SC met (both tumours present)"
+---
+
+Originally generated with R 4.3.1 and clusterProfiler 4.8.3 (comparison added in July 2026).
+
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/out REPRODUCE_PATH=saved_intermediate quarto render quarto/fig_S4L.qmd`
+(or `Rscript -e 'quarto::quarto_render("quarto/fig_S4L.qmd")'`). PDFs are written to `OUT_DIR` (default `output/figures/`).
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+suppressPackageStartupMessages(library(readr))
+name <- "DGE_Neut_LivMetM3_vs_scM3"
+```
+
+```{r enrichment}
+if (REPRODUCE_PATH != "recompute") {   # saved_intermediate (also used for saved_dge)
+  # Sheet "..._comp_23" = 23rd comparison = DGE_Neut_LivMetM3_vs_scM3. Its 'comparison' column is
+  # unreliable (it holds one value for all sheets), so the sheet is chosen by name.
+  s <- readxl::read_excel(ENR_TABLE_V5_2026, sheet = "DGE_Neut_LivMetM3_vs_sc_comp_23")
+  s$rowid <- seq_len(nrow(s)); s$dir <- sign(s$log10FDR)
+  top <- do.call(rbind, lapply(split(s, s$dir), function(x) head(x[order(-abs(x$log10FDR)), ], 10)))
+  top <- top[order(top$rowid), c("ID", "Collection", "log10FDR")]   # original row order keeps ties
+} else {
+  top <- read_tsv(file.path(WORK_DIR, "enrichment", paste0(name, ".top10.tsv")), show_col_types = FALSE)
+}
+# NOTE (as run): DEGs for enrichment = logFC > 0 / < 0 & padj < 0.05 (no fold-change cut-off), which
+# differs from Fig 4E/4F. The report figure used ggplot hue colours (salmon/olive/teal); the
+# published panel was recoloured to red/green/blue, which is reproduced here.
+p <- enrichment_barplot(top, paste0("Comparison ", name, " enriched genes"))
+save_pdf(p, file.path(OUT_DIR, "SuppFig4L_enrichment_neutrophils_LM_vs_SCwithLM.pdf")); p
+```
+
+## Companion volcano and MA plots (project convention; not published)
+
+```{r dge-plots}
+if (REPRODUCE_PATH != "recompute") {   # saved_intermediate (also used for saved_dge)
+  tab <- read_tsv(DGE_TABLE_V5_FULL, show_col_types = FALSE)
+  df <- data.frame(gene = tab$gene, logFC = tab[[paste0("contrast_23_logFC_", name)]],
+                   padj = tab[[paste0("contrast_23_padj_", name)]],
+                   lg10p = tab[[paste0("contrast_23_lg10p_", name)]],
+                   avg_intensity = tab[[paste0("add_MA_cts_MA_Avg_", name)]])
+  df <- df[!is.na(df$logFC), ]
+} else {
+  df <- read_tsv(file.path(WORK_DIR, "dge", paste0(name, ".tsv")), show_col_types = FALSE)
+}
+save_pdf(plot_volcano(df, gsub("_", " ", name), "gt0", 1), file.path(OUT_DIR, "SuppFig4L_companion_volcano.pdf"))
+save_pdf(plot_ma(df, gsub("_", " ", name), "gt0", 1),      file.path(OUT_DIR, "SuppFig4L_companion_MA.pdf"))
+```

@@ -1,0 +1,76 @@
+---
+title: "03 Neutrophil object (560): re-QC, sketch, Harmony, clusters, UMAP"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+Same steps as step 01, applied to the neutrophil count matrices (as run in May 2024).
+Input: `NEUTRO_INPUT = "original"` reads the saved `554/basedata/input_<sample>_C1C5C10C7.txt`
+(exact input of 560); `"recomputed"` uses step 02.
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r load-qc}
+samples <- read_design("design/samples_neutro_560.tsv")
+cc <- mouse_cc_genes()
+mats <- if (NEUTRO_INPUT == "recomputed") readRDS(RECOMP_NEUTRO_MATRICES) else
+  setNames(lapply(file.path(SAVED_NEUTRO_MATRIX_DIR, samples$input_matrix_original), read_count_txt), samples$sampleName)
+
+per_sample <- lapply(seq_len(nrow(samples)), function(i) {
+  s <- samples[i, ]
+  o <- CreateSeuratObject(counts = mats[[s$sampleName]], project = s$sampleName, min.cells = 0,
+                          min.features = as.numeric(s$min_features))
+  o$sampleName <- s$sampleName; o$sampleID <- s$sampleName
+  o[["percent_mt"]] <- PercentageFeatureSet(o, pattern = "^mt-")
+  # NOTE (as run): mito cut-off 10 % / 15 % per sample (Methods: 12.5 %); no cells are removed here
+  # because the 554 filter already applied the same thresholds.
+  o <- subset(o, subset = nFeature_RNA > as.numeric(s$min_features) & nFeature_RNA < as.numeric(s$max_features) &
+                          percent_mt < as.numeric(s$mt_cutoff))
+  o <- NormalizeData(o); o <- FindVariableFeatures(o)
+  CellCycleScoring(o, s.features = cc$s, g2m.features = cc$g2m, set.ident = TRUE)
+})
+names(per_sample) <- samples$sampleName
+sapply(per_sample, ncol)   # expected 928 863 947 5161 5741 1619 (LMBM LMSP SCBM SCSP NormBM NormSP)
+```
+
+```{r integrate}
+obj <- CreateSeuratObject(counts = lapply(per_sample, function(o) LayerData(o, layer = "counts")),
+                          meta.data = do.call(rbind, lapply(per_sample, function(o) o@meta.data)))
+obj <- JoinLayers(obj); obj <- NormalizeData(obj); obj <- FindVariableFeatures(obj)
+# NOTE (as run): sketch size = min(50000, number of genes). For 560 the gene count (15,737) exceeds
+# the cell count (15,259), so the sketch contains ALL cells (verified in the saved object).
+obj <- SketchData(obj, ncells = min(N_SKETCH_MAX, nrow(obj[["RNA"]])), method = "LeverageScore",
+                  sketched.assay = "sketch")
+obj[["sketch"]] <- split(obj[["sketch"]], f = obj$sampleName[colnames(obj[["sketch"]])])   # as run: split(OsC, f = sampleName) on the sketch assay
+DefaultAssay(obj) <- "sketch"
+obj <- NormalizeData(obj); obj <- FindVariableFeatures(obj)
+obj <- ScaleData(obj, vars.to.regress = VARS_TO_REGRESS)   # NOTE (as run): no cell-cycle regression
+obj <- RunPCA(obj, npcs = N_PCS, reduction.name = "pca.sketch", reduction.key = "PCsketch_")  # NOTE (as run): 20 PCs
+obj <- IntegrateLayers(obj, method = HarmonyIntegration, orig.reduction = "pca.sketch",
+                       new.reduction = "harmony.sketch", verbose = FALSE)   # batches = sample layers
+obj <- RunUMAP(obj, dims = 1:N_PCS, reduction = "harmony.sketch", reduction.name = "umap.harmony.sketch",
+               reduction.key = "UMAPharmonysketch_", return.model = TRUE)
+obj <- FindNeighbors(obj, reduction = "harmony.sketch", dims = 1:N_PCS)
+obj <- FindClusters(obj, resolution = CLUSTER_RES, cluster.name = "seurat_clusters_sketch")   # 4 clusters (0-3)
+obj <- JoinLayers(obj)
+obj <- ProjectIntegration(obj, sketched.assay = "sketch", assay = "RNA", reduction = "harmony.sketch")
+obj <- ProjectData(obj, assay = "RNA", full.reduction = "harmony.sketch.full", sketched.assay = "sketch",
+                   sketched.reduction = "harmony.sketch", umap.model = "umap.harmony.sketch",
+                   dims = 1:N_PCS, refdata = list(seurat_clusters = "seurat_clusters_sketch"))
+obj[["umap"]] <- obj[["full.umap.harmony.sketch"]]
+DefaultAssay(obj) <- "RNA"
+obj <- JoinLayers(obj)
+# as run: Phase re-scored on the full RNA assay; this Phase is plotted in Fig 6E
+obj <- CellCycleScoring(obj, s.features = cc$s, g2m.features = cc$g2m, set.ident = FALSE)
+emb <- Embeddings(obj, "umap"); obj$UMAP_1 <- emb[, 1]; obj$UMAP_2 <- emb[, 2]
+table(obj$sampleName, obj$seurat_clusters)
+saveRDS(obj, RECOMP_SEURAT_560)
+```

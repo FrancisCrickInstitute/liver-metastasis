@@ -1,0 +1,54 @@
+---
+title: "Fig 6C (UMAP Neutrophil_1-4) and Fig 6E (UMAP cell-cycle phase)"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/figs quarto render quarto/fig_6C_6E_umaps.qmd` (or `Rscript -e 'quarto::quarto_render("quarto/fig_6C_6E_umaps.qmd")'`)
+from this folder. `REPRO_MODE=saved_intermediate` (default) redraws from the original saved
+intermediates (read-only); `REPRO_MODE=recompute` uses the outputs of steps 01-06 in `WORK_DIR`.
+
+The published panels were restyled after export.
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r data}
+obj <- load_neutro_object()
+md  <- obj@meta.data
+if (!all(c("UMAP_1", "UMAP_2") %in% names(md))) { e <- Embeddings(obj, "umap"); md$UMAP_1 <- e[, 1]; md$UMAP_2 <- e[, 2] }
+cl  <- read_design("design/clusters_neutro_560.tsv")
+md$clusterName <- factor(as.character(md$clusterName), levels = cl$clusterName[order(as.numeric(cl$clusterOrder))])
+cluster_cols <- setNames(cl$clusterColor, cl$clusterName)
+rm(obj); invisible(gc())
+```
+
+```{r fig6C}
+# NOTE (as run): the published panel shows ALL six samples (bone marrow + spleen), although the
+# legend/text describe splenic neutrophils.
+p6C <- plot_umap(md, "clusterName", cluster_cols, title = "Sample: UMAP All Samples")
+save_pdf(p6C, "Fig6C_UMAP_Neutrophil_clusters_all_samples.pdf")
+show_plot(p6C)
+```
+
+```{r fig6E}
+# NOTE (as run): all six samples; Phase from Seurat::CellCycleScoring (S/G2M mouse Tirosh genes), default hue colours
+p6E <- plot_umap(md, "Phase", c(G1 = "#F8766D", G2M = "#00BA38", S = "#619CFF"),
+                 title = "Cell-cycle phase, all samples")
+save_pdf(p6E, "Fig6E_UMAP_CellCyclePhase_all_samples.pdf")
+show_plot(p6E)
+```
+
+```{r spleen-only-variants}
+# Spleen-only versions matching the legend wording (NOT the published panels)
+sp <- md[md$sampleName %in% c("NormSP", "SCSP", "LMSP"), ]
+save_pdf(plot_umap(sp, "clusterName", cluster_cols, title = "Spleen samples only"), "Fig6C_variant_spleen_only.pdf")
+save_pdf(plot_umap(sp, "Phase", c(G1 = "#F8766D", G2M = "#00BA38", S = "#619CFF"), title = "Spleen samples only"),
+         "Fig6E_variant_spleen_only.pdf")
+```

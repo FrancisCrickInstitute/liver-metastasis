@@ -1,0 +1,35 @@
+---
+title: "06 Hallmark over-representation of DGE genes (as run)"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+Over-representation analysis as run. For the neutrophil data the collection list was set to
+**Hallmarks only** (`dbtableList <- list("Hallmarks" = "mysigdb_h_hallmarks")`); GO-MF/c2 were not used
+for the neutrophil comparisons. Hypergeometric `clusterProfiler::enricher` on padj < 0.05 up and down
+genes separately, no explicit universe (= genes in the gene-set collection), `pvalueCutoff = 0.5`,
+top 10 terms per direction.
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r enrich}
+dir.create(RECOMP_ENRICH_DIR, recursive = TRUE, showWarnings = FALSE)
+comps <- read_design("design/dge_comparisons_560.tsv")
+t2g <- hallmark_term2gene()   # NOTE (as run): internal MSigDB hallmark copy; replaced by msigdbr
+for (nm in comps$name) {
+  dge <- utils::read.csv(file.path(RECOMP_DGE_DIR, paste0(nm, ".csv")))
+  enr <- enrich_up_down(dge, t2g, collection = "h_hallmark")
+  if (!is.null(enr$all)) {
+    utils::write.csv(enr$all, file.path(RECOMP_ENRICH_DIR, paste0(nm, ".hallmark.all.csv")), row.names = FALSE)
+    utils::write.csv(enr$top, file.path(RECOMP_ENRICH_DIR, paste0(nm, ".hallmark.top10.csv")), row.names = FALSE)
+  }
+}
+```

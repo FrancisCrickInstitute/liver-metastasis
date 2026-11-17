@@ -1,0 +1,50 @@
+---
+title: "Fig 6D: % of splenic neutrophils per cluster (Naive / SC / LM spleen)"
+format:
+  html:
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/figs quarto render quarto/fig_6D_cluster_percent_barchart.qmd` (or `Rscript -e 'quarto::quarto_render("quarto/fig_6D_cluster_percent_barchart.qmd")'`)
+from this folder. `REPRO_MODE=saved_intermediate` (default) redraws from the original saved
+intermediates (read-only); `REPRO_MODE=recompute` uses the outputs of steps 01-06 in `WORK_DIR`.
+
+The published bars were drawn outside the original analysis code. They equal
+per-sample percentages of the 560 cell-count table: NormSP 0.4/4.0/76.7/18.8, SCSP 2.3/4.8/85.2/7.7,
+LMSP 10.4/29.8/43.6/16.2 (% Neutrophil_1/2/3/4).
+
+```{r setup}
+source("config.R")
+source("R/functions.R")
+```
+
+```{r data}
+cl <- read_design("design/clusters_neutro_560.tsv")
+sm <- read_design("design/samples_neutro_560.tsv")
+if (REPRO_MODE == "recompute") {
+  md <- readRDS(RECOMP_SEURAT_560)@meta.data
+  counts <- as.data.frame(table(sampleName = md$sampleName, clusterName = md$clusterName), responseName = "N_cells")
+} else {
+  counts <- readxl::read_excel(SAVED_CELLCOUNT_XLSX)[, c("sampleName", "clusterName", "N_cells")]
+}
+spleen <- c("NormSP", "SCSP", "LMSP")
+df <- counts |> as.data.frame() |> filter(sampleName %in% spleen) |>
+  group_by(sampleName) |> mutate(percent = 100 * N_cells / sum(N_cells)) |> ungroup()
+df$label       <- factor(sm$figure_label[match(df$sampleName, sm$sampleName)], levels = sm$figure_label[match(spleen, sm$sampleName)])
+df$clusterName <- factor(df$clusterName, levels = cl$clusterName[order(as.numeric(cl$clusterOrder))])
+tidyr::pivot_wider(df[, c("sampleName", "clusterName", "percent")], names_from = clusterName, values_from = percent)
+```
+
+```{r fig6D}
+p6D <- ggplot(df, aes(label, percent, fill = clusterName)) +
+  geom_col(width = 0.6, position = position_stack(reverse = TRUE)) +
+  scale_fill_manual(values = setNames(cl$clusterColor, cl$clusterName)) +
+  scale_y_continuous(limits = c(0, 100.01), breaks = seq(0, 100, 20), expand = c(0, 0)) +
+  labs(x = NULL, y = "Percentage of neutrophils\nper cluster", fill = NULL) +
+  theme_classic() + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+save_pdf(p6D, "Fig6D_spleen_cluster_percent_barchart.pdf", width = 3.5, height = 4)
+show_plot(p6D)
+```

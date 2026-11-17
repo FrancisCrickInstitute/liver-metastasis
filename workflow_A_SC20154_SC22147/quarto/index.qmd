@@ -1,0 +1,7 @@
+# Workflow A: SC20154 + SC22147 (whole-liver/tumour scRNA-seq) {.unnumbered}
+
+This folder contains the minimal code from the CellRanger output to the published panels Fig 4D, 4E, 4F, Supp 4L and Supp 7C.
+See `README_workflow.md` for the step graph, inputs/outputs, the panel table and the list of deviations.
+
+The figure chapters default to `REPRODUCE_PATH=saved_intermediate`, which redraws each panel from the original saved tables (read-only).
+Set `REPRODUCE_PATH=recompute` after running chapters 01–05.

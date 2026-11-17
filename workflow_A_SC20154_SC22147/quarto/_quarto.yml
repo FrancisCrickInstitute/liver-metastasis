@@ -1,0 +1,35 @@
+project:
+  type: book
+  output-dir: output/_book      # rendered HTML stays in the untracked output/ folder
+
+book:
+  title: "Liver metastasis scRNA-seq (SC20154 + SC22147): workflow A"
+  chapters:
+    - index.qmd
+    - part: "Data analysis"
+      chapters:
+        - 01_qc_object_build.qmd
+        - 02_integration_clustering.qmd
+        - 03_annotation_import.qmd
+        - 04_dge_glmgampoi.qmd
+        - 05_enrichment_hypergeometric.qmd
+    - part: "Figures"
+      chapters:
+        - fig_4D.qmd
+        - fig_4E_4F.qmd
+        - fig_S4L.qmd
+        - fig_S7C.qmd
+
+knitr:
+  opts_knit:
+    root.dir: ".."   # run code from the workflow folder (config.R, R/, design/ live there)
+
+execute:
+  echo: true
+  warning: false
+  freeze: false
+
+format:
+  html:
+    code-fold: false
+    toc: true

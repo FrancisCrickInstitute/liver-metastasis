@@ -1,0 +1,41 @@
+---
+title: "Fig 4D · Volcano, CD8+ T cells, liver metastasis vs naive liver"
+---
+
+Originally generated with R 4.3.1, Seurat 5.0.0 and glmGamPoi 1.12.2.
+
+Run standalone (from the workflow folder): `OUT_DIR=/path/to/out REPRODUCE_PATH=saved_intermediate quarto render quarto/fig_4D.qmd`
+(or `Rscript -e 'quarto::quarto_render("quarto/fig_4D.qmd")'`). PDFs are written to `OUT_DIR` (default `output/figures/`).
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+name <- "DGE_CD8_Met_vs_LivNorm"; title <- "DGE CD8 Met vs LivNorm"
+```
+
+```{r data}
+if (REPRODUCE_PATH != "recompute") {   # saved_intermediate (also used for saved_dge)
+  # Full V5 DGE table (all genes) written 2026-07-18; contrast 10 = CD8pos LiverMetM3R1+R2 vs LiverNormalM1R1
+  tab <- readr::read_tsv(DGE_TABLE_V5_FULL, show_col_types = FALSE)
+  df <- data.frame(gene = tab$gene,
+                   logFC = tab[[paste0("contrast_10_logFC_", name)]],
+                   padj  = tab[[paste0("contrast_10_padj_", name)]],
+                   lg10p = tab[[paste0("contrast_10_lg10p_", name)]],
+                   avg_intensity = tab[[paste0("add_MA_cts_MA_Avg_", name)]])
+  df <- df[!is.na(df$logFC), ]
+} else {
+  df <- readr::read_tsv(file.path(WORK_DIR, "dge", paste0(name, ".tsv")), show_col_types = FALSE)
+}
+```
+
+```{r plots}
+# NOTE (as run): V5 colours genes Up/Down at logFC > 0 / < 0 with padj < 0.05 (no fold-change cut);
+# the dashed lines are at +-1 SD(logFC). The vertical bars at +-10 are glmGamPoi's max_lfc cap.
+# NOTE (as run): the naive group contains LiverNormalM1R1 cells only (typo in the comparison definition).
+p_v <- plot_volcano(df, title, status_rule = "gt0", line_sd = 1, seed = RANDOM_SEED)
+p_m <- plot_ma(df, title, status_rule = "gt0", line_sd = 1, seed = RANDOM_SEED)
+save_pdf(p_v, file.path(OUT_DIR, "Fig4D_volcano_CD8_LM_vs_naive_liver.pdf"))
+save_pdf(p_m, file.path(OUT_DIR, "Fig4D_companion_MA_CD8_LM_vs_naive_liver.pdf"))
+p_v
+```
+
+The published panel enlarges Pdcd1, Tox, Ctla4 and Lag3 and renames the axes. Those edits were made by hand after export.

@@ -1,0 +1,39 @@
+---
+title: "04 · Differential expression (glmGamPoi), comparisons for Fig 4D-F, Supp 4L, Supp 7C"
+---
+
+Comparisons are defined in `design/dge_comparisons.tsv`. Each one lists two sets of `cluster_sample` keys; group 1 is the numerator.
+
+```{r setup}
+source("config.R"); source("R/functions.R")
+suppressPackageStartupMessages({ library(Seurat); library(readr) })
+OsC <- readRDS(ANNOTATED_RDS)   # default WORK_DIR/03_annotated.rds
+comps <- read_tsv(COMPARISONS_TSV, show_col_types = FALSE)
+counts <- SeuratObject::LayerData(OsC, assay = "RNA", layer = "counts")
+avg <- ma_avg_intensity(OsC)
+dir.create(file.path(WORK_DIR, "dge"), showWarnings = FALSE)
+```
+
+```{r run-dge}
+for (i in seq_len(nrow(comps))) {
+  cp <- comps[i, ]
+  g1 <- strsplit(cp$group1_cells, ";")[[1]]; g2 <- strsplit(cp$group2_cells, ";")[[1]]
+  # NOTE (as run): for DGE_CD8_Met_vs_LivNorm (Fig 4D) the second naive key is the typo
+  # "CD8pos_LiverNormalM1R", which matches no cells, so LiverNormalM1R2 (38 CD8 cells) is excluded.
+  # The legend states n = 2 experiments.
+  sel <- OsC$cluster_sample %in% c(g1, g2)
+  cells <- data.frame(cellID = colnames(OsC)[sel],
+                      group = ifelse(OsC$cluster_sample[sel] %in% g1, cp$group1, cp$group2))
+  message(cp$dge_name, ": ", paste(names(table(cells$group)), table(cells$group), collapse = " vs "))
+  res <- run_glmgampoi_dge(counts, cells, cp$group1, cp$group2,
+                           max_lfc = as.numeric(cp$max_lfc),
+                           # one pseudobulk label per cell (as run) is a no-op; current glmGamPoi rejects it
+                           # with this contrast, and results without it match the saved tables to |dlogFC| < 1e-5
+                           pseudobulk_by_cell = FALSE)
+  # NOTE (as run): the table is merged with ALL genes of the object and NAs are set to 0 (logFC = 0,
+  # padj = 0 for genes not expressed in the two groups). The 2*SD(logFC) DEG threshold is computed on this table.
+  res <- merge(res, avg, by = "gene", all = TRUE)
+  res[is.na(res)] <- 0
+  write_tsv(res, file.path(WORK_DIR, "dge", paste0(cp$dge_name, ".tsv")))
+}
+```

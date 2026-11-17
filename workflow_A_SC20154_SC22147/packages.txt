@@ -1,0 +1,22 @@
+# R 4.5.0 (apptainer image r450.python310.ubuntu.22.04; see
+# https://github.com/decusInLabore/singularityInstance/blob/main/definition_files/r450.python310.ubuntu.22.04.def)
+# CRAN
+Seurat (>= 5.1)
+SeuratObject (>= 5.0)
+Matrix
+ggplot2
+ggrepel
+dplyr
+readr
+readxl
+tibble
+stringr
+msigdbr (>= 10.0)        # collection/subcollection API; db_species = "HS"
+future
+quarto
+# Bioconductor
+glmGamPoi (>= 1.20)
+clusterProfiler (>= 4.14)
+# Optional, for faster rPCA/anchor steps
+# (none required)
+# Tooling: quarto CLI >= 1.4 on PATH

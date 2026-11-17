@@ -1,0 +1,10 @@
+# Source: 554 scripts/scRNAseq_V5/design/sc.design.file.csv (sampleName, meta_*, mt/feature cut-offs, paths) + design/sampleAnnotation.txt (sampleColor)
+# + FASTQ_files/LEE6634A1/outs/config.csv (sample_id, probe_barcode_ids). meta_Organ 'Subcut' for LMLB copied as-is from the design file.
+cellranger_sample_id	probe_barcode_ids	sampleName	sampleColor	meta_TumorState	meta_Organ	mt_cutoff	min_features	max_features	in_560_neutrophil_subset
+3_LM_LB	BC003	LMLB	#C49A00	LiverMetastasis	Subcut	10	200	10000	no (24 neutrophils, <=200)
+4_LM_BM	BC004	LMBM	#F8766D	LiverMetastasis	BoneMarrow	10	200	10000	yes
+5_LM_SP	BC005|BC013	LMSP	#53B400	LiverMetastasis	Spleen	15	200	10000	yes
+8_SC_BM	BC008	SCBM	#A58AFF	Subcut	BoneMarrow	10	200	10000	yes
+9_SC_SP	BC009|BC014	SCSP	#FB61D7	Subcut	Spleen	15	200	10000	yes
+11_Norm_BM	BC011	NormBM	#00C094	Normal	BoneMarrow	10	200	10000	yes
+12_Norm_SP	BC012|BC015	NormSP	#00B6EB	Normal	Spleen	10	200	10000	yes

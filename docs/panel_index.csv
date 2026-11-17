@@ -1,0 +1,19 @@
+panel,workflow,quarto,notebook,content,validation_verdict_r450_apptainer
+Fig 4D,workflow_A_SC20154_SC22147,workflow_A_SC20154_SC22147/quarto/fig_4D.qmd,workflow_A_SC20154_SC22147/notebooks/fig_4D.ipynb,"Volcano: CD8+ cluster, LM vs naive liver (glmGamPoi)",reproduced
+Fig 4E,workflow_A_SC20154_SC22147,workflow_A_SC20154_SC22147/quarto/fig_4E_4F.qmd,workflow_A_SC20154_SC22147/notebooks/fig_4E_4F.ipynb,Over-representation (Hallmark/GO-MF/c2): neutrophils SC vs LM,"reproduced, small differences (2 near-tied pairs swap order; |d log10FDR| <= 0.16)"
+Fig 4F,workflow_A_SC20154_SC22147,workflow_A_SC20154_SC22147/quarto/fig_4E_4F.qmd,workflow_A_SC20154_SC22147/notebooks/fig_4E_4F.ipynb,Over-representation: neutrophils SC (no LM) vs SC (LM present),"reproduced, small differences (19/20 terms; rank-9/10 tie); digitised fallback exact"
+Supp 4L,workflow_A_SC20154_SC22147,workflow_A_SC20154_SC22147/quarto/fig_S4L.qmd,workflow_A_SC20154_SC22147/notebooks/fig_S4L.ipynb,Over-representation: neutrophils LM vs SC (LM present),reproduced
+Supp 7C,workflow_A_SC20154_SC22147,workflow_A_SC20154_SC22147/quarto/fig_S7C.qmd,workflow_A_SC20154_SC22147/notebooks/fig_S7C.ipynb,"MA plot: neutrophils LM vs SC metastases, S100a9 highlighted",reproduced (label positions differ)
+Fig 6C,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_6C_6E_umaps.qmd,workflow_B_SC23400/notebooks/fig_6C_6E_umaps.ipynb,"UMAP neutrophil clusters 1-4 (spleen + bone marrow, as published)",reproduced
+Fig 6D,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_6D_cluster_percent_barchart.qmd,workflow_B_SC23400/notebooks/fig_6D_cluster_percent_barchart.ipynb,"% cells per cluster, naive / SC / LM spleen",reproduced
+Fig 6E,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_6C_6E_umaps.qmd,workflow_B_SC23400/notebooks/fig_6C_6E_umaps.ipynb,UMAP cell-cycle phase,reproduced (point drawing order differs)
+Fig 6F,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_6F_S7B_neutrotime_dotplots_by_condition.qmd,workflow_B_SC23400/notebooks/fig_6F_S7B_neutrotime_dotplots_by_condition.ipynb,"Dot plot early/late neutrotime genes, spleen",reproduced
+Fig 7A,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_7A_S7A_MA_volcano.qmd,workflow_B_SC23400/notebooks/fig_7A_S7A_MA_volcano.ipynb,MA plot: splenic neutrophils LM vs naive,reproduced (label positions differ)
+Supp 6D,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_S6D_neutrotime_dotplot_by_cluster.qmd,workflow_B_SC23400/notebooks/fig_S6D_neutrotime_dotplot_by_cluster.ipynb,Dot plot neutrotime genes by cluster,reproduced (colour-bar maximum 1.2 vs 0.9)
+Supp 6F,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_S6F_hallmark_barplot.qmd,workflow_B_SC23400/notebooks/fig_S6F_hallmark_barplot.ipynb,Hallmark over-representation: spleen LM vs naive,reproduced
+Supp 7A,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_7A_S7A_MA_volcano.qmd,workflow_B_SC23400/notebooks/fig_7A_S7A_MA_volcano.ipynb,MA plot: bone-marrow neutrophils LM vs naive,reproduced (label positions differ)
+Supp 7B,workflow_B_SC23400,workflow_B_SC23400/quarto/fig_6F_S7B_neutrotime_dotplots_by_condition.qmd,workflow_B_SC23400/notebooks/fig_6F_S7B_neutrotime_dotplots_by_condition.ipynb,"Dot plot neutrotime genes, bone marrow",reproduced
+Supp 5K,not in repo,,,,Il6 violin; no generating code/figure in project folders (likely exported from the interactive viewer)
+"Supp 6E, 6P/Q",not in repo,,,,scanpy-style panels; no generating code in project folders
+"Fig 4G, Fig 5K, Supp 5L/M, Supp 6G-O (4434/4T1/CT26 scanpy panels), Supp 7F",not in repo,,,,scanpy analyses from other studies/collaborators
+"Fig 7G/H, Supp 7H-P",not in repo,,,,"human datasets (Pulido Vicuna/Piprek snPATHO-seq; Gazzara CRC Visium), analysed outside this repo"

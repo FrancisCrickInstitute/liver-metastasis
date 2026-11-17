@@ -1,0 +1,6 @@
+# Source: 560 scripts/560_scRNAseq_Neutrophil_subclustering/design/customClusterAnnotation.txt (expert annotation, 2024-05-08). Imported, never re-derived.
+seurat_clusters	clusterName	clusterColor	clusterOrder
+3	Neutrophil_1	#54E5B3	1
+1	Neutrophil_2	#FFB94B	2
+0	Neutrophil_3	#CE4A50	3
+2	Neutrophil_4	#4289A7	4
